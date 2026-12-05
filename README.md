@@ -4,7 +4,7 @@ This is the software for the engine and tank gauges on my boat, Little Dipper. T
 
 The later sketch in this repository — `LittleDipperGauges/LittleDipperGauges.ino` — is the version that works. I am still refining it, and not every gauge is perfect yet. The earlier Raspberry Pi Pico and ESPHome attempts did not work. I am keeping those files here only as history.
 
-A full list of the boards, senders, modules, pin map, and software I used or discussed is in [HARDWARE.md](HARDWARE.md).
+A full list of the boards, senders, modules, pin map, and software I used or discussed is in [HARDWARE.md](HARDWARE.md). Wiring diagrams and a pin table drawn from the sketch are in [WIRING.md](WIRING.md).
 
 ## What the working sketch does
 

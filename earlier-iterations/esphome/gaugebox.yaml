@@ -1,0 +1,88 @@
+substitutions:
+  name: esp-web-tools-example-49ac78
+  friendly_name: gaugebox
+
+packages:
+  esphome.esp_web_tools_example: github://esphome/example-configs/esp-web-tools/esp32.yaml@main
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+ 
+esp32:
+     framework:
+       type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+##Temperature Sensor In Box Pin (25)    
+one_wire:
+  - platform: gpio
+    pin: GPIO25
+
+sensor:
+  - platform: dallas_temp
+    address: 0x0000000000000000  # replace with your sensor ROM address
+    name: "Temperature 1"
+    id: temperature_1_celsius
+    update_interval: "10s"
+  
+  - platform: template
+    name: "Temperature 1 in Fahrenheit"
+    lambda: |-
+      return (id(temperature_1_celsius).state * 9.0/5.0) + 32.0;
+    update_interval: 10s     
+ 
+  - platform: pulse_counter
+    pin: 26
+    name: "Engine Tacho"
+    id: rev_counter
+    icon: "mdi:speedometer"
+    device_class: frequency
+    state_class: measurement
+    unit_of_measurement: 'rpm'
+    accuracy_decimals: 0
+    update_interval: 2s
+  pcnt_unit: 0  # Fixed indentation to align with other sensor properties
+    filters:
+      - calibrate_linear:
+          method: exact
+          datapoints:
+            - 0 -> 0       
+            - 15200 -> 1000       
+            - 18200 -> 1200
+            - 21100 -> 1400
+            - 24000 -> 1600    
+  - platform: template
+    name: "Engine Active Numeric"
+    id: engine_active_numeric
+    lambda: |-
+      return id(engine_active).state ? 1.0 : 0.0;  
+    update_interval: 1s
+  - platform: integration
+    name: "Engine Hours"
+    id: engine_hours
+    sensor: engine_active_numeric
+    time_unit: h
+    restore: true
+    icon: "mdi:timer"
+    filters:
+      - heartbeat: 2s
+
+# Set level to INFO after calibration is completed
+logger:
+  level: DEBUG
+
+binary_sensor:
+  - platform: template
+    name: "Engine Active"
+    id: engine_active
+    device_class: "running"  
+    publish_initial_state: true
+    icon: "mdi:engine"  
+    lambda: |-
+      return id(rev_counter).state > 100;
+    
+    
